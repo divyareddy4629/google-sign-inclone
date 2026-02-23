@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in – Google Accounts</title>
+  <link rel="icon" href="https://www.google.com/favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===========================
+       CSS VARIABLES & THEME
+    =========================== */
+    :root {
+      --bg: #fff;
+      --card-bg: #fff;
+      --card-border: #dadce0;
+      --text-primary: #202124;
+      --text-secondary: #5f6368;
+      --input-border: #dadce0;
+      --input-focus: #1a73e8;
+      --input-error: #d93025;
+      --btn-primary: #1a73e8;
+      --btn-primary-hover: #1765cc;
+      --btn-primary-active: #1558b0;
+      --btn-disabled-bg: #f1f3f4;
+      --btn-disabled-text: #bdc1c6;
+      --link-color: #1a73e8;
+      --link-hover-bg: #e8f0fe;
+      --guest-hover: #f8f9fa;
+      --shadow: 0 2px 10px rgba(0,0,0,0.08);
+      --divider: #e0e0e0;
+      --input-bg: transparent;
+      --label-bg: #fff;
+      --toggle-bg: #e0e0e0;
+      --toggle-knob: #fff;
+      --avatar-bg: #f1f3f4;
+      --step-indicator: #dadce0;
+      --step-active: #1a73e8;
+    }
+
+    [data-theme="dark"] {
+      --bg: #202124;
+      --card-bg: #303134;
+      --card-border: #5f6368;
+      --text-primary: #e8eaed;
+      --text-secondary: #9aa0a6;
+      --input-border: #5f6368;
+      --input-focus: #8ab4f8;
+      --input-error: #f28b82;
+      --btn-primary: #8ab4f8;
+      --btn-primary-hover: #93baf9;
+      --btn-disabled-bg: #3c4043;
+      --btn-disabled-text: #5f6368;
+      --link-color: #8ab4f8;
+      --link-hover-bg: #3c4043;
+      --guest-hover: #3c4043;
+      --shadow: 0 2px 10px rgba(0,0,0,0.4);
+      --divider: #5f6368;
+      --input-bg: transparent;
+      --label-bg: #303134;
+      --toggle-bg: #8ab4f8;
+      --toggle-knob: #303134;
+      --avatar-bg: #3c4043;
+      --step-indicator: #5f6368;
+      --step-active: #8ab4f8;
+    }
+
+    /* ===========================
+       RESET & BASE
+    =========================== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s, color 0.3s;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===========================
+       DARK MODE TOGGLE
+    =========================== */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      z-index: 100;
+    }
+
+    .theme-toggle span {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      background: var(--toggle-bg);
+      border-radius: 12px;
+      position: relative;
+      transition: background 0.3s;
+      cursor: pointer;
+    }
+
+    .toggle-knob {
+      width: 18px;
+      height: 18px;
+      background: var(--toggle-knob);
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s, background 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    [data-theme="dark"] .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    /* ===========================
+       CONTAINER
+    =========================== */
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 20px;
+    }
+
+    /* ===========================
+       CARD
+    =========================== */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 48px 40px 36px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.3s, border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ===========================
+       STEP TRANSITIONS
+    =========================== */
+    .step {
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideBack {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .step.slide-back {
+      animation: slideBack 0.3s ease-out;
+    }
+
+    /* ===========================
+       GOOGLE LOGO
+    =========================== */
+    .google-logo {
+      font-size: 36px;
+      font-family: 'Product Sans', 'Roboto', sans-serif;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .g-blue   { color: #4285F4; }
+    .g-red    { color: #EA4335; }
+    .g-yellow { color: #FBBC05; }
+    .g-green  { color: #34A853; }
+
+    /* ===========================
+       USER AVATAR (password step)
+    =========================== */
+    .user-avatar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 8px;
+    }
+
+    .avatar-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-circle svg { fill: var(--text-secondary); }
+
+    .avatar-email {
+      font-size: 14px;
+      color: var(--text-primary);
+      font-weight: 500;
+      background: var(--avatar-bg);
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .avatar-email:hover { background: var(--guest-hover); }
+
+    .avatar-email svg { fill: var(--text-secondary); width: 14px; height: 14px; }
+
+    /* ===========================
+       TITLE & SUBTITLE
+    =========================== */
+    .title {
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    /* ===========================
+       INPUT GROUP (Floating Label)
+    =========================== */
+    .input-group {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .input-group input {
+      width: 100%;
+      height: 56px;
+      padding: 16px 48px 0px 14px;
+      font-size: 16px;
+      font-family: 'Roboto', sans-serif;
+      color: var(--text-primary);
+      border: 1px solid var(--input-border);
+      border-radius: 4px;
+      outline: none;
+      background: var(--input-bg);
+      transition: border-color 0.2s, border-width 0.1s;
+      caret-color: var(--input-focus);
+    }
+
+    .input-group input:focus {
+      border: 2px solid var(--input-focus);
+    }
+
+    .input-group label {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      transition: all 0.15s ease;
+      background: var(--label-bg);
+      padding: 0 4px;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: 0px;
+      font-size: 12px;
+      color: var(--input-focus);
+    }
+
+    .input-group input:not(:focus):not(:placeholder-shown) + label {
+      color: var(--text-secondary);
+    }
+
+    .input-group input.error {
+      border-color: var(--input-error) !important;
+      border-width: 2px;
+    }
+
+    .input-group input.error + label {
+      color: var(--input-error) !important;
+    }
+
+    /* Password toggle icon */
+    .pwd-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+
+    .pwd-toggle:hover { background: var(--link-hover-bg); }
+    .pwd-toggle svg { fill: var(--text-secondary); }
+
+    /* ===========================
+       ERROR MESSAGE
+    =========================== */
+    .error-message {
+      color: var(--input-error);
+      font-size: 12px;
+      margin-top: -18px;
+      margin-bottom: 16px;
+      padding-left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ===========================
+       FORGOT & LINKS
+    =========================== */
+    .forgot {
+      margin-bottom: 28px;
+    }
+
+    .forgot a, .link-btn {
+      color: var(--link-color);
+      font-size: 14px;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .forgot a:hover, .link-btn:hover { text-decoration: underline; }
+
+    /* ===========================
+       INFO TEXT
+    =========================== */
+    .info-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .info-text a {
+      color: var(--link-color);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .info-text a:hover { text-decoration: underline; }
+
+    /* ===========================
+       GUEST MODE
+    =========================== */
+    .guest-mode {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .guest-mode:hover {
+      background-color: var(--guest-hover);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .guest-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--avatar-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guest-icon svg { fill: var(--text-secondary); }
+
+    .guest-text {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .guest-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .guest-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .guest-arrow svg { fill: var(--text-secondary); }
+
+    /* ===========================
+       CARD FOOTER
+    =========================== */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .create-account {
+      color: var(--link-color);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 10px 8px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+      cursor: pointer;
+    }
+
+    .create-account:hover { background-color: var(--link-hover-bg); }
+
+    /* ===========================
+       BUTTONS
+    =========================== */
+    .next-btn, .submit-btn {
+      background-color: var(--btn-primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Roboto', sans-serif;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 80px;
+      justify-content: center;
+    }
+
+    .next-btn:hover, .submit-btn:hover {
+      background-color: var(--btn-primary-hover);
+      box-shadow: 0 2px 6px rgba(26,115,232,0.4);
+    }
+
+    .next-btn:active, .submit-btn:active { background-color: var(--btn-primary-active); }
+
+    .next-btn:disabled {
+      background-color: var(--btn-disabled-bg);
+      color: var(--btn-disabled-text);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--link-color);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Roboto', sans-serif;
+      padding: 10px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover { background: var(--link-hover-bg); }
+
+    /* Loading spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===========================
+       STAY SIGNED IN
+    =========================== */
+    .stay-signed-in {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 28px;
+      cursor: pointer;
+    }
+
+    .stay-signed-in input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      accent-color: var(--btn-primary);
+      cursor: pointer;
+      margin-top: 1px;
+    }
+
+    .stay-signed-in label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    /* ===========================
+       DIVIDER
+    =========================== */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0 24px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+
+    /* ===========================
+       CREATE ACCOUNT FORM
+    =========================== */
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .input-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: -18px;
+      margin-bottom: 16px;
+      padding-left: 14px;
+    }
+
+    .gender-select {
+      width: 100%;
+      height: 56px;
+      padding: 16px 14px 0px 14px;
+      font-size: 16px;
+      font-family: 'Roboto', sans-serif;
+      color: var(--text-primary);
+      border: 1px solid var(--input-border);
+      border-radius: 4px;
+      outline: none;
+      background: var(--card-bg);
+      appearance: none;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .gender-select:focus { border: 2px solid var(--input-focus); }
+
+    .select-wrapper {
+      position: relative;
+      margin-bottom: 0;
+    }
+
+    .select-wrapper::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--text-secondary);
+      pointer-events: none;
+    }
+
+    /* ===========================
+       PASSWORD STRENGTH
+    =========================== */
+    .strength-bar {
+      display: flex;
+      gap: 4px;
+      margin-top: -18px;
+      margin-bottom: 8px;
+      padding-left: 14px;
+    }
+
+    .strength-segment {
+      height: 3px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--divider);
+      transition: background 0.3s;
+    }
+
+    .strength-text {
+      font-size: 12px;
+      margin-bottom: 16px;
+      padding-left: 14px;
+    }
+
+    /* ===========================
+       RECOVERY OPTIONS
+    =========================== */
+    .recovery-option {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .recovery-option:hover {
+      background: var(--guest-hover);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .recovery-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recovery-icon svg { fill: var(--text-secondary); }
+
+    .recovery-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .recovery-text span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* ===========================
+       OTP INPUT
+    =========================== */
+    .otp-container {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .otp-input {
+      width: 48px;
+      height: 56px;
+      text-align: center;
+      font-size: 22px;
+      font-family: 'Roboto', sans-serif;
+      color: var(--text-primary);
+      border: 1px solid var(--input-border);
+      border-radius: 4px;
+      outline: none;
+      background: var(--input-bg);
+      transition: border-color 0.2s;
+      caret-color: var(--input-focus);
+    }
+
+    .otp-input:focus { border: 2px solid var(--input-focus); }
+
+    /* ===========================
+       SUCCESS STATE
+    =========================== */
+    .success-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #e6f4ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .success-icon svg { fill: #34A853; }
+
+    /* ===========================
+       LANGUAGE BAR
+    =========================== */
+    .language-bar {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      justify-content: center;
+      padding: 16px 0;
+      border-top: 1px solid var(--divider);
+    }
+
+    .language-bar select {
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 4px 24px 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%235f6368' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .language-bar select:hover { background-color: var(--guest-hover); }
+
+    /* ===========================
+       FOCUS RING (Accessibility)
+    =========================== */
+    .next-btn:focus-visible,
+    .create-account:focus-visible,
+    .guest-mode:focus-visible,
+    .back-btn:focus-visible {
+      outline: 3px solid var(--btn-primary);
+      outline-offset: 2px;
+    }
+
+    /* ===========================
+       RESPONSIVE
+    =========================== */
+    @media (max-width: 480px) {
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 32px 24px;
+      }
+      .title { font-size: 22px; }
+      .subtitle { font-size: 15px; }
+      .name-row { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    /* ===========================
+       TOAST NOTIFICATION
+    =========================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #323232;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 4px;
+      font-size: 14px;
+      z-index: 999;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Progress dots */
+    .progress-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--step-indicator);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .dot.active {
+      background: var(--step-active);
+      transform: scale(1.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dark Mode Toggle -->
+  <div class="theme-toggle" id="themeToggle">
+    <span id="themeLabel">☀️ Light</span>
+    <div class="toggle-switch">
+      <div class="toggle-knob"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <div class="container">
+    <div class="card" id="mainCard">
+
+      <!-- =====================
+           STEP 1: EMAIL
+      ===================== -->
+      <div class="step active" id="step-email">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+        <h1 class="title">Sign in</h1>
+        <p class="subtitle">Use your Google Account</p>
+
+        <div class="input-group">
+          <input type="email" id="emailInput" placeholder=" " required autocomplete="email" />
+          <label for="emailInput">Email or phone</label>
+        </div>
+
+        <div class="forgot">
+          <a href="#" id="forgotEmailLink">Forgot email?</a>
+        </div>
+
+        <div class="guest-mode" id="guestModeBtn">
+          <div class="guest-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+          </div>
+          <div class="guest-text">
+            <span class="guest-title">Use without an account</span>
+            <span class="guest-subtitle">Browse as a guest</span>
+          </div>
+          <div class="guest-arrow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
+              <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+            </svg>
+          </div>
+        </div>
+
+        <p class="info-text">
+          Not your computer? Use a Private Window to sign in.
+          <a href="#" id="learnMoreLink">Learn more</a>
+        </p>
+
+        <div class="card-footer">
+          <a href="#" class="create-account" id="createAccountLink">Create account</a>
+          <button class="next-btn" id="emailNextBtn" disabled>
+            <span>Next</span>
+            <div class="spinner" id="emailSpinner"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================
+           STEP 2: PASSWORD
+      ===================== -->
+      <div class="step" id="step-password">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+
+        <div class="user-avatar">
+          <div class="avatar-circle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24">
+              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+          </div>
+          <div class="avatar-email" id="displayEmail">
+            <span id="emailDisplay">user@gmail.com</span>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="title">Welcome</h1>
+        <p class="subtitle" style="margin-bottom: 24px;">Enter your password</p>
+
+        <div class="input-group">
+          <input type="password" id="passwordInput" placeholder=" " autocomplete="current-password" />
+          <label for="passwordInput">Enter your password</label>
+          <span class="pwd-toggle" id="pwdToggle" title="Show password">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="stay-signed-in">
+          <input type="checkbox" id="staySignedIn" checked />
+          <label for="staySignedIn">Stay signed in</label>
+        </div>
+
+        <div class="forgot" style="margin-bottom: 32px;">
+          <a href="#" id="forgotPasswordLink">Forgot password?</a>
+        </div>
+
+        <div class="card-footer">
+          <button class="back-btn" id="pwdBackBtn">Back</button>
+          <button class="next-btn" id="pwdNextBtn">
+            <span>Next</span>
+            <div class="spinner" id="pwdSpinner"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================
+           STEP 3: CREATE ACCOUNT
+      ===================== -->
+      <div class="step" id="step-create">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+        <h1 class="title">Create account</h1>
+        <p class="subtitle">to continue to Google</p>
+
+        <div class="name-row">
+          <div class="input-group">
+            <input type="text" id="firstName" placeholder=" " />
+            <label for="firstName">First name</label>
+          </div>
+          <div class="input-group">
+            <input type="text" id="lastName" placeholder=" " />
+            <label for="lastName">Last name (optional)</label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="username" placeholder=" " autocomplete="off" />
+          <label for="username">Username</label>
+        </div>
+        <p class="input-hint">You can use letters, numbers & periods</p>
+
+        <div class="input-group">
+          <input type="password" id="newPassword" placeholder=" " />
+          <label for="newPassword">Password</label>
+          <span class="pwd-toggle" id="newPwdToggle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="strength-bar" id="strengthBar">
+          <div class="strength-segment" id="seg1"></div>
+          <div class="strength-segment" id="seg2"></div>
+          <div class="strength-segment" id="seg3"></div>
+          <div class="strength-segment" id="seg4"></div>
+        </div>
+        <p class="strength-text" id="strengthText" style="color: var(--text-secondary);">Use 8+ characters with a mix of letters, numbers & symbols</p>
+
+        <div class="input-group">
+          <input type="password" id="confirmPassword" placeholder=" " />
+          <label for="confirmPassword">Confirm password</label>
+        </div>
+
+        <div class="input-group" style="margin-bottom: 8px;">
+          <input type="date" id="birthday" placeholder=" " style="padding-top: 20px;" />
+          <label for="birthday" style="top: 0; font-size: 12px; color: var(--text-secondary);">Birthday</label>
+        </div>
+
+        <div class="select-wrapper" style="margin-bottom: 24px;">
+          <select class="gender-select" id="gender">
+            <option value="">Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Rather not say</option>
+            <option>Custom</option>
+          </select>
+        </div>
+
+        <div class="card-footer">
+          <button class="back-btn" id="createBackBtn">Back</button>
+          <button class="submit-btn" id="createSubmitBtn">Next</button>
+        </div>
+      </div>
+
+      <!-- =====================
+           STEP 4: FORGOT EMAIL
+      ===================== -->
+      <div class="step" id="step-forgot-email">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+        <h1 class="title">Find your email</h1>
+        <p class="subtitle">Enter your recovery phone number or email address</p>
+
+        <div class="input-group">
+          <input type="text" id="recoveryInput" placeholder=" " />
+          <label for="recoveryInput">Phone number or email</label>
+        </div>
+
+        <p class="info-text">
+          If you remember your email address, <a href="#" id="backToSignIn">sign in instead</a>
+        </p>
+
+        <div class="card-footer">
+          <button class="back-btn" id="forgotEmailBack">Back</button>
+          <button class="next-btn" id="forgotEmailNext">Next</button>
+        </div>
+      </div>
+
+      <!-- =====================
+           STEP 5: FORGOT PASSWORD
+      ===================== -->
+      <div class="step" id="step-forgot-password">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+        <h1 class="title">Forgot password?</h1>
+        <p class="subtitle">Choose how to reset your password</p>
+
+        <div class="recovery-option" id="recoveryEmail">
+          <div class="recovery-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+          </div>
+          <div class="recovery-text">
+            <strong>Get a verification code</strong>
+            <span id="recoveryEmailHint">Sent to r*****@gmail.com</span>
+          </div>
+        </div>
+
+        <div class="recovery-option" id="recoveryPhone">
+          <div class="recovery-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
+              <path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/>
+            </svg>
+          </div>
+          <div class="recovery-text">
+            <strong>Get a text message</strong>
+            <span>Sent to +1 *** *** **34</span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button class="back-btn" id="forgotPwdBack">Back</button>
+        </div>
+      </div>
+
+      <!-- =====================
+           STEP 6: OTP VERIFICATION
+      ===================== -->
+      <div class="step" id="step-otp">
+        <div class="google-logo">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+        <h1 class="title">Check your email</h1>
+        <p class="subtitle" id="otpSubtitle">Enter the 6-digit code sent to your email</p>
+
+        <div class="otp-container">
+          <input class="otp-input" maxlength="1" type="text" inputmode="numeric" />
+          <input class="otp-input" maxlength="1" type="text" inputmode="numeric" />
+          <input class="otp-input" maxlength="1" type="text" inputmode="numeric" />
+          <input class="otp-input" maxlength="1" type="text" inputmode="numeric" />
+          <input class="otp-input" maxlength="1" type="text" inputmode="numeric" />
+          <input class="otp-input" maxlength="1" type="text" inputmode="numeric" />
+        </div>
+
+        <p class="info-text">
+          Didn't get the code? <a href="#" id="resendCode">Resend</a>
+        </p>
+
+        <div class="card-footer">
+          <button class="back-btn" id="otpBackBtn">Back</button>
+          <button class="next-btn" id="otpNextBtn">Verify</button>
+        </div>
+      </div>
+
+      <!-- =====================
+           STEP 7: SUCCESS
+      ===================== -->
+      <div class="step" id="step-success">
+        <div class="success-card">
+          <div class="success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+            </svg>
+          </div>
+          <h1 class="title">You're signed in!</h1>
+          <p class="subtitle" style="margin-bottom: 32px;" id="successEmail">Welcome back</p>
+          <button class="next-btn" id="continueBtn" style="width: 100%; justify-content: center;">Continue to Google</button>
+        </div>
+      </div>
+
+    </div>
+    <!-- end card -->
+
+    <!-- Language Selector -->
+    <div class="language-bar">
+      <select id="languageSelect">
+        <option>English (United States)</option>
+        <option>Hindi</option>
+        <option>Spanish</option>
+        <option>French</option>
+        <option>German</option>
+        <option>Japanese</option>
+        <option>Portuguese</option>
+        <option>Arabic</option>
+        <option>Chinese (Simplified)</option>
+      </select>
+    </div>
+
+  </div>
+  <!-- end container -->
+
+  <script>
+    // ===========================
+    // THEME TOGGLE
+    // ===========================
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const html = document.documentElement;
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeLabel.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+    });
+
+    // ===========================
+    // TOAST NOTIFICATION
+    // ===========================
+    function showToast(message, duration = 3000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    // ===========================
+    // STEP NAVIGATION
+    // ===========================
+    let currentStep = 'email';
+
+    function goToStep(stepId, direction = 'forward') {
+      const current = document.querySelector('.step.active');
+      const next = document.getElementById('step-' + stepId);
+      if (!next) return;
+      current.classList.remove('active');
+      next.classList.remove('slide-back');
+      if (direction === 'back') next.classList.add('slide-back');
+      next.classList.add('active');
+      currentStep = stepId;
+    }
+
+    // ===========================
+    // SHOW / HIDE ERROR
+    // ===========================
+    function showError(inputEl, message) {
+      removeError(inputEl);
+      inputEl.classList.add('error');
+      const err = document.createElement('div');
+      err.className = 'error-message';
+      err.id = 'err-' + inputEl.id;
+      err.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> ${message}`;
+      inputEl.closest('.input-group').insertAdjacentElement('afterend', err);
+    }
+
+    function removeError(inputEl) {
+      inputEl.classList.remove('error');
+      const existing = document.getElementById('err-' + inputEl.id);
+      if (existing) existing.remove();
+    }
+
+    // ===========================
+    // LOADING BUTTON STATE
+    // ===========================
+    function setLoading(btn, spinnerId, loading) {
+      const spinner = document.getElementById(spinnerId);
+      const span = btn.querySelector('span');
+      if (loading) {
+        if (span) span.style.display = 'none';
+        if (spinner) spinner.style.display = 'block';
+        btn.disabled = true;
+      } else {
+        if (span) span.style.display = 'inline';
+        if (spinner) spinner.style.display = 'none';
+        btn.disabled = false;
+      }
+    }
+
+    // ===========================
+    // STEP 1: EMAIL
+    // ===========================
+    const emailInput = document.getElementById('emailInput');
+    const emailNextBtn = document.getElementById('emailNextBtn');
+
+    function isValidEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^\d{10,}$/.test(v);
+    }
+
+    emailInput.addEventListener('input', () => {
+      removeError(emailInput);
+      emailNextBtn.disabled = !isValidEmail(emailInput.value.trim());
+    });
+
+    emailInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !emailNextBtn.disabled) emailNextBtn.click();
+    });
+
+    emailNextBtn.addEventListener('click', () => {
+      const val = emailInput.value.trim();
+      if (!isValidEmail(val)) {
+        showError(emailInput, 'Enter a valid email or phone number');
+        return;
+      }
+      setLoading(emailNextBtn, 'emailSpinner', true);
+      setTimeout(() => {
+        setLoading(emailNextBtn, 'emailSpinner', false);
+        document.getElementById('emailDisplay').textContent = val;
+        document.getElementById('recoveryEmailHint').textContent = 'Sent to ' + val.replace(/^(.)(.*)(@.*)$/, '$1*****$3');
+        document.getElementById('successEmail').textContent = 'Welcome, ' + val;
+        goToStep('password');
+      }, 1200);
+    });
+
+    // Forgot email
+    document.getElementById('forgotEmailLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      goToStep('forgot-email');
+    });
+
+    // Guest mode
+    document.getElementById('guestModeBtn').addEventListener('click', () => {
+      showToast('Continuing as guest — some features will be limited');
+    });
+
+    // Create account
+    document.getElementById('createAccountLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      goToStep('create');
+    });
+
+    // Learn more
+    document.getElementById('learnMoreLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('Tip: Use Incognito / Private mode to sign in on shared computers');
+    });
+
+    // ===========================
+    // STEP 2: PASSWORD
+    // ===========================
+    const passwordInput = document.getElementById('passwordInput');
+    const pwdToggle = document.getElementById('pwdToggle');
+
+    pwdToggle.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      pwdToggle.title = isHidden ? 'Hide password' : 'Show password';
+      pwdToggle.querySelector('svg').innerHTML = isHidden
+        ? '<path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>'
+        : '<path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>';
+    });
+
+    document.getElementById('pwdBackBtn').addEventListener('click', () => {
+      passwordInput.value = '';
+      goToStep('email', 'back');
+    });
+
+    document.getElementById('displayEmail').addEventListener('click', () => {
+      passwordInput.value = '';
+      goToStep('email', 'back');
+    });
+
+    document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      goToStep('forgot-password');
+    });
+
+    const pwdNextBtn = document.getElementById('pwdNextBtn');
+    pwdNextBtn.addEventListener('click', () => {
+      const val = passwordInput.value;
+      if (val.length < 6) {
+        showError(passwordInput, 'Wrong password. Try again or click Forgot password');
+        return;
+      }
+      removeError(passwordInput);
+      setLoading(pwdNextBtn, 'pwdSpinner', true);
+      setTimeout(() => {
+        setLoading(pwdNextBtn, 'pwdSpinner', false);
+        goToStep('success');
+      }, 1500);
+    });
+
+    passwordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') pwdNextBtn.click();
+    });
+
+    passwordInput.addEventListener('input', () => removeError(passwordInput));
+
+    // ===========================
+    // STEP 3: CREATE ACCOUNT
+    // ===========================
+    const newPassword = document.getElementById('newPassword');
+    const segments = [
+      document.getElementById('seg1'),
+      document.getElementById('seg2'),
+      document.getElementById('seg3'),
+      document.getElementById('seg4'),
+    ];
+    const strengthText = document.getElementById('strengthText');
+
+    function getStrength(pwd) {
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (/[A-Z]/.test(pwd)) score++;
+      if (/[0-9]/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+      return score;
+    }
+
+    const strengthColors = ['#d93025', '#f29900', '#1e8e3e', '#1e8e3e'];
+    const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+
+    newPassword.addEventListener('input', () => {
+      const score = getStrength(newPassword.value);
+      segments.forEach((seg, i) => {
+        seg.style.background = i < score ? strengthColors[score - 1] : 'var(--divider)';
+      });
+      strengthText.textContent = strengthLabels[score] || 'Use 8+ characters with a mix of letters, numbers & symbols';
+      strengthText.style.color = score > 0 ? strengthColors[score - 1] : 'var(--text-secondary)';
+    });
+
+    const newPwdToggle = document.getElementById('newPwdToggle');
+    newPwdToggle.addEventListener('click', () => {
+      newPassword.type = newPassword.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('createBackBtn').addEventListener('click', () => {
+      goToStep('email', 'back');
+    });
+
+    document.getElementById('createSubmitBtn').addEventListener('click', () => {
+      const first = document.getElementById('firstName').value.trim();
+      const user = document.getElementById('username').value.trim();
+      const pwd = document.getElementById('newPassword').value;
+      const cpwd = document.getElementById('confirmPassword').value;
+
+      if (!first) { showError(document.getElementById('firstName'), 'Enter your first name'); return; }
+      if (!user) { showError(document.getElementById('username'), 'Choose a username'); return; }
+      if (pwd.length < 8) { showError(newPassword, 'Use 8 or more characters'); return; }
+      if (pwd !== cpwd) { showError(document.getElementById('confirmPassword'), 'Passwords don\'t match'); return; }
+
+      showToast('Account created successfully! 🎉');
+      document.getElementById('successEmail').textContent = 'Welcome, ' + user + '@gmail.com';
+      setTimeout(() => goToStep('success'), 800);
+    });
+
+    // ===========================
+    // STEP 4: FORGOT EMAIL
+    // ===========================
+    document.getElementById('forgotEmailBack').addEventListener('click', () => {
+      goToStep('email', 'back');
+    });
+
+    document.getElementById('backToSignIn').addEventListener('click', (e) => {
+      e.preventDefault();
+      goToStep('email', 'back');
+    });
+
+    document.getElementById('forgotEmailNext').addEventListener('click', () => {
+      const val = document.getElementById('recoveryInput').value.trim();
+      if (!val) { showToast('Please enter a recovery email or phone number'); return; }
+      showToast('Verification code sent! Check step shows now.');
+      goToStep('otp');
+    });
+
+    // ===========================
+    // STEP 5: FORGOT PASSWORD
+    // ===========================
+    document.getElementById('forgotPwdBack').addEventListener('click', () => {
+      goToStep('password', 'back');
+    });
+
+    document.getElementById('recoveryEmail').addEventListener('click', () => {
+      goToStep('otp');
+    });
+
+    document.getElementById('recoveryPhone').addEventListener('click', () => {
+      document.getElementById('otpSubtitle').textContent = 'Enter the 6-digit code sent to your phone';
+      goToStep('otp');
+    });
+
+    // ===========================
+    // STEP 6: OTP
+    // ===========================
+    const otpInputs = document.querySelectorAll('.otp-input');
+
+    otpInputs.forEach((input, index) => {
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/[^0-9]/g, '');
+        if (input.value && index < otpInputs.length - 1) {
+          otpInputs[index + 1].focus();
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && index > 0) {
+          otpInputs[index - 1].focus();
+        }
+      });
+    });
+
+    document.getElementById('otpBackBtn').addEventListener('click', () => {
+      otpInputs.forEach(i => i.value = '');
+      goToStep('forgot-password', 'back');
+    });
+
+    document.getElementById('otpNextBtn').addEventListener('click', () => {
+      const code = Array.from(otpInputs).map(i => i.value).join('');
+      if (code.length < 6) { showToast('Enter the complete 6-digit code'); return; }
+      showToast('Code verified! ✅');
+      setTimeout(() => goToStep('success'), 800);
+    });
+
+    document.getElementById('resendCode').addEventListener('click', (e) => {
+      e.preventDefault();
+      otpInputs.forEach(i => i.value = '');
+      otpInputs[0].focus();
+      showToast('A new code has been sent');
+    });
+
+    // ===========================
+    // STEP 7: SUCCESS
+    // ===========================
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      showToast('Redirecting to Google... 🚀');
+      setTimeout(() => {
+        goToStep('email', 'back');
+        emailInput.value = '';
+        passwordInput.value = '';
+        emailNextBtn.disabled = true;
+      }, 1500);
+    });
+
+  </script>
+</body>
+</html>
